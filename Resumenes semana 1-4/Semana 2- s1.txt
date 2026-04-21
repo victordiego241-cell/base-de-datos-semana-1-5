@@ -1,0 +1,7 @@
+﻿LLAVES PRIMARIAS Y LLAVES FORÁNEAS:
+
+
+
+
+El mal uso de las llaves en base de datos puede causar un desorden y errores en la información, las llaves primarias sirven para poder identificar cada dato de forma única por eso es recomendable que no se repita o este vacía ya que esto puede ocasionar que aparezcan estos duplicados y causen una confusión en el código.
+Las llaves foráneas sirven para poder relacionar tablas, pero si está no está bien definida pueden haber datos que no coincidan o que se queden sin relación lo cual puede ocasionar muchas confusiones en el código.

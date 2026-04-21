@@ -1,0 +1,13 @@
+﻿OPERADORES LÓGICOS:
+
+
+Los operadores lógicos en bases de datos se usan para buscar información de forma más exacta. Por ejemplo:
+is null sirve para encontrar datos que están vacíos. 
+El like se usa cuando quieres buscar una palabra o texto parecido, no exactamente igual.El in permite buscar varios valores a la vez sin escribir muchas condiciones.
+ El between sirve para buscar datos dentro de un rango, como números o fechas.
+
+
+También es importante entender la lógica de tres valores, que significa que una condición puede ser verdadera, falsa o desconocida (cuando hay datos nulos). Esto se relaciona con comandos como group by, que agrupa datos similares, y having, que filtra esos grupos según una condición. Además, el uso de case permite hacer condiciones dentro de una consulta, como si fuera un “si pasa esto, entonces muestra esto otro”.
+
+
+Estos operadores y funciones ayudan a filtrar, agrupar y mostrar datos de una forma más clara y ordenada dentro de una base de datos.

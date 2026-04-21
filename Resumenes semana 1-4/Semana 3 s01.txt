@@ -1,0 +1,14 @@
+﻿INTRODUCCIÓN A SQL SERVER:
+
+
+
+
+SQL Server es un programa que sirve para crear y manejar bases de datos. Primero se crea la base de datos, que es el lugar donde se va a guardar toda la información. 
+Luego se crean las tablas, que son como cuadros donde se organizan los datos en filas y columnas. Después se realiza la carga de datos, que es simplemente ingresar la información dentro de esas tablas.
+
+
+Para ver los datos se usa el comando select, que permite mostrar lo que está guardado. 
+El inner join se usa para unir información de dos tablas cuando tienen algo en común. El where sirve para filtrar y mostrar solo los datos que cumplen una condición, y el order by permite ordenar los resultados, por ejemplo de menor a mayor o al revés.
+
+
+SQL Server ayuda a organizar y consultar información de forma segura.
