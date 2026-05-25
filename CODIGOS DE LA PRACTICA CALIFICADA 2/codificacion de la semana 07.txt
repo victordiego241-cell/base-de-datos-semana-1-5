@@ -1,0 +1,175 @@
+CREATE DATABASE UniversidadDB;
+USE UniversidadDB;
+
+CREATE TABLE Estudiantes (
+    id_estudiante INT PRIMARY KEY,
+    nombre VARCHAR(50),
+    edad INT,
+    carrera VARCHAR(50)
+);
+
+CREATE TABLE Cursos (
+    id_curso INT PRIMARY KEY,
+    nombre_curso VARCHAR(50),
+    creditos INT
+);
+
+CREATE TABLE Inscripciones (
+    id_inscripcion INT PRIMARY KEY,
+    id_estudiante INT,
+    id_curso INT,
+    nota DECIMAL(4,2),
+    FOREIGN KEY (id_estudiante) REFERENCES Estudiantes(id_estudiante),
+    FOREIGN KEY (id_curso) REFERENCES Cursos(id_curso)
+);
+
+INSERT INTO Estudiantes VALUES
+(1, 'Carlos', 20, 'Ingenieria'),
+(2, 'Maria', 22, 'Medicina'),
+(3, 'Luis', 19, 'Derecho'),
+(4, 'Ana', 21, 'Ingenieria'),
+(5, 'Pedro', 23, 'Arquitectura');
+
+INSERT INTO Cursos VALUES
+(101, 'Base de Datos', 4),
+(102, 'Programacion', 5),
+(103, 'Matematicas', 3),
+(104, 'Fisica', 4);
+
+INSERT INTO Inscripciones VALUES
+(1, 1, 101, 18),
+(2, 1, 102, 15),
+(3, 2, 103, 17),
+(4, 3, 101, 12),
+(5, 4, 104, 19);
+
+INSERT INTO Estudiantes VALUES
+(6, 'Lucia', 24, 'Contabilidad');
+
+UPDATE Estudiantes
+SET carrera = 'Software'
+WHERE id_estudiante = 1;
+
+UPDATE Inscripciones
+SET nota = 20
+WHERE id_inscripcion = 2;
+
+DELETE FROM Inscripciones
+WHERE id_inscripcion = 4;
+
+DELETE FROM Estudiantes
+WHERE id_estudiante = 5;
+
+SELECT * FROM Estudiantes
+WHERE carrera = 'Ingenieria';
+
+SELECT * FROM Estudiantes
+WHERE carrera <> 'Medicina';
+
+SELECT * FROM Estudiantes
+WHERE edad > 20;
+
+SELECT * FROM Estudiantes
+WHERE edad < 22;
+
+SELECT * FROM Inscripciones
+WHERE nota >= 16;
+
+SELECT * FROM Inscripciones
+WHERE nota <= 15;
+
+SELECT * FROM Estudiantes
+WHERE carrera IN ('Ingenieria', 'Derecho');
+
+SELECT nombre
+FROM Estudiantes E
+WHERE EXISTS (
+    SELECT 1
+    FROM Inscripciones I
+    WHERE E.id_estudiante = I.id_estudiante
+);
+
+SELECT nombre
+FROM Estudiantes E
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM Inscripciones I
+    WHERE E.id_estudiante = I.id_estudiante
+);
+
+SELECT E.nombre, C.nombre_curso, I.nota
+FROM Estudiantes E
+INNER JOIN Inscripciones I
+ON E.id_estudiante = I.id_estudiante
+INNER JOIN Cursos C
+ON I.id_curso = C.id_curso;
+
+SELECT E.nombre, I.nota
+FROM Estudiantes E
+LEFT JOIN Inscripciones I
+ON E.id_estudiante = I.id_estudiante;
+
+SELECT E.nombre, I.nota
+FROM Estudiantes E
+RIGHT JOIN Inscripciones I
+ON E.id_estudiante = I.id_estudiante;
+
+SELECT E.nombre, I.nota
+FROM Estudiantes E
+LEFT JOIN Inscripciones I
+ON E.id_estudiante = I.id_estudiante
+
+UNION
+
+SELECT E.nombre, I.nota
+FROM Estudiantes E
+RIGHT JOIN Inscripciones I
+ON E.id_estudiante = I.id_estudiante;
+
+SELECT E.nombre, C.nombre_curso
+FROM Estudiantes E
+CROSS JOIN Cursos C;
+
+SELECT nombre AS Persona
+FROM Estudiantes
+
+UNION
+
+SELECT nombre_curso
+FROM Cursos;
+
+SELECT nombre
+FROM Estudiantes
+WHERE id_estudiante IN (
+    SELECT id_estudiante
+    FROM Inscripciones
+    WHERE nota > (
+        SELECT AVG(nota)
+        FROM Inscripciones
+    )
+);
+
+SELECT nombre_curso
+FROM Cursos C
+WHERE EXISTS (
+    SELECT 1
+    FROM Inscripciones I
+    WHERE C.id_curso = I.id_curso
+);
+
+SELECT *
+FROM (
+    SELECT 
+        E.nombre,
+        C.nombre_curso,
+        I.nota
+    FROM Estudiantes E
+    INNER JOIN Inscripciones I
+        ON E.id_estudiante = I.id_estudiante
+    INNER JOIN Cursos C
+        ON I.id_curso = C.id_curso
+) AS SourceTable
+PIVOT (
+    AVG(nota)
+    FOR nombre_curso IN ([Base de Datos], [Programacion], [Matematicas], [Fisica])
+) AS PivotTable;
