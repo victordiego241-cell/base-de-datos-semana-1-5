@@ -1,0 +1,137 @@
+USE Semana11_SQL;
+GO
+
+CREATE TABLE AuditoriaVentas (
+    IdAuditoria INT IDENTITY(1,1) PRIMARY KEY,
+    Accion VARCHAR(20),
+    Producto VARCHAR(50),
+    Cantidad INT,
+    Precio DECIMAL(10,2),
+    Fecha DATETIME
+);
+GO
+
+CREATE TRIGGER trg_AfterInsertVentas
+ON Ventas
+AFTER INSERT
+AS
+BEGIN
+    INSERT INTO AuditoriaVentas (Accion, Producto, Cantidad, Precio, Fecha)
+    SELECT
+        'INSERT',
+        Producto,
+        Cantidad,
+        Precio,
+        GETDATE()
+    FROM inserted;
+END;
+GO
+
+INSERT INTO Ventas (Producto, Categoria, Cantidad, Precio, FechaVenta)
+VALUES ('Tablet Samsung','Tecnología',3,1800,'2025-03-10');
+GO
+
+SELECT * FROM AuditoriaVentas;
+GO
+
+CREATE TRIGGER trg_AfterUpdateVentas
+ON Ventas
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO AuditoriaVentas (Accion, Producto, Cantidad, Precio, Fecha)
+    SELECT
+        'UPDATE',
+        Producto,
+        Cantidad,
+        Precio,
+        GETDATE()
+    FROM inserted;
+END;
+GO
+
+UPDATE Ventas
+SET Precio = 1900
+WHERE Producto = 'Tablet Samsung';
+GO
+
+SELECT * FROM AuditoriaVentas;
+GO
+
+CREATE TRIGGER trg_AfterDeleteVentas
+ON Ventas
+AFTER DELETE
+AS
+BEGIN
+    INSERT INTO AuditoriaVentas (Accion, Producto, Cantidad, Precio, Fecha)
+    SELECT
+        'DELETE',
+        Producto,
+        Cantidad,
+        Precio,
+        GETDATE()
+    FROM deleted;
+END;
+GO
+
+DELETE FROM Ventas
+WHERE Producto = 'Tablet Samsung';
+GO
+
+SELECT * FROM AuditoriaVentas;
+GO
+
+CREATE TRIGGER trg_InsteadOfDeleteVentas
+ON Ventas
+INSTEAD OF DELETE
+AS
+BEGIN
+    PRINT 'No se permite eliminar registros de la tabla Ventas.';
+END;
+GO
+
+DELETE FROM Ventas
+WHERE Producto = 'Mouse Logitech';
+GO
+
+SELECT *
+FROM Ventas
+WHERE Producto = 'Mouse Logitech';
+GO
+
+CREATE VIEW vw_Ventas
+AS
+SELECT
+    IdVenta,
+    Producto,
+    Categoria,
+    Cantidad,
+    Precio,
+    FechaVenta
+FROM Ventas;
+GO
+
+CREATE TRIGGER trg_InsteadOfInsertVista
+ON vw_Ventas
+INSTEAD OF INSERT
+AS
+BEGIN
+    INSERT INTO Ventas (Producto, Categoria, Cantidad, Precio, FechaVenta)
+    SELECT
+        Producto,
+        Categoria,
+        Cantidad,
+        Precio,
+        FechaVenta
+    FROM inserted;
+END;
+GO
+
+INSERT INTO vw_Ventas (Producto, Categoria, Cantidad, Precio, FechaVenta)
+VALUES ('Disco SSD','Tecnología',4,450,'2025-03-15');
+GO
+
+SELECT *
+FROM Ventas
+WHERE Producto = 'Disco SSD';
+GO

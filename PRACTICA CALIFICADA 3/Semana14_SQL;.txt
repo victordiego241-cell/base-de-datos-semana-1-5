@@ -1,0 +1,114 @@
+USE Semana11_SQL;
+GO
+
+CREATE TABLE HistorialVentas (
+    IdHistorial INT IDENTITY(1,1) PRIMARY KEY,
+    Producto VARCHAR(50),
+    Cantidad INT,
+    Precio DECIMAL(10,2),
+    FechaRegistro DATETIME
+);
+GO
+
+BEGIN TRANSACTION;
+
+INSERT INTO HistorialVentas (Producto, Cantidad, Precio, FechaRegistro)
+VALUES ('Laptop Lenovo',2,3500,GETDATE());
+
+COMMIT TRANSACTION;
+GO
+
+SELECT * FROM HistorialVentas;
+GO
+
+BEGIN TRANSACTION;
+
+UPDATE Ventas
+SET Precio = Precio + 100
+WHERE Producto = 'Mouse Logitech';
+
+COMMIT TRANSACTION;
+GO
+
+SELECT * 
+FROM Ventas
+WHERE Producto = 'Mouse Logitech';
+GO
+
+BEGIN TRANSACTION;
+
+DELETE FROM Ventas
+WHERE Producto = 'Lapiceros';
+
+ROLLBACK TRANSACTION;
+GO
+
+SELECT *
+FROM Ventas
+WHERE Producto = 'Lapiceros';
+GO
+
+BEGIN TRANSACTION;
+
+INSERT INTO HistorialVentas (Producto, Cantidad, Precio, FechaRegistro)
+VALUES ('Monitor Samsung',5,1200,GETDATE());
+
+UPDATE Ventas
+SET Precio = 1250
+WHERE Producto = 'Monitor Samsung';
+
+COMMIT TRANSACTION;
+GO
+
+BEGIN TRANSACTION;
+
+UPDATE Ventas
+SET Precio = Precio - 200
+WHERE Producto = 'Impresora Epson';
+
+ROLLBACK TRANSACTION;
+GO
+
+SELECT *
+FROM Ventas
+WHERE Producto = 'Impresora Epson';
+GO
+
+BEGIN TRANSACTION;
+
+INSERT INTO HistorialVentas (Producto, Cantidad, Precio, FechaRegistro)
+VALUES ('Escritorio',3,900,GETDATE());
+
+DELETE FROM Ventas
+WHERE Producto = 'Escritorio';
+
+ROLLBACK TRANSACTION;
+GO
+
+SELECT *
+FROM Ventas
+WHERE Producto = 'Escritorio';
+GO
+
+BEGIN TRANSACTION;
+
+DECLARE @Cantidad INT;
+
+SELECT @Cantidad = COUNT(*)
+FROM Ventas;
+
+IF @Cantidad > 5
+BEGIN
+    INSERT INTO HistorialVentas (Producto, Cantidad, Precio, FechaRegistro)
+    VALUES ('Registro de Control',1,0,GETDATE());
+
+    COMMIT TRANSACTION;
+END
+ELSE
+BEGIN
+    ROLLBACK TRANSACTION;
+END;
+GO
+
+SELECT * FROM HistorialVentas;
+GO

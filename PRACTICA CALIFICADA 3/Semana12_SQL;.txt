@@ -1,0 +1,130 @@
+USE Semana11_SQL;
+GO
+
+CREATE TABLE Empleados (
+    IdEmpleado INT IDENTITY(1,1) PRIMARY KEY,
+    Nombre VARCHAR(50),
+    Apellido VARCHAR(50),
+    Categoria VARCHAR(50),
+    FechaIngreso DATE,
+    Sueldo DECIMAL(10,2)
+);
+GO
+
+INSERT INTO Empleados (Nombre, Apellido, Categoria, FechaIngreso, Sueldo)
+VALUES
+('Ana','Quispe','Tecnología','2022-03-15',3500),
+('Luis','Flores','Tecnología','2021-07-20',4200),
+('María','Pérez','Muebles','2023-01-10',2800),
+('Carlos','Gómez','Oficina','2020-11-05',3000),
+('Sofía','Torres','Oficina','2024-02-18',2500);
+GO
+
+SELECT Producto, Categoria
+FROM Ventas
+WHERE Categoria IN (
+    SELECT Categoria
+    FROM Empleados
+);
+GO
+
+SELECT Nombre, Categoria
+FROM Empleados E
+WHERE EXISTS (
+    SELECT *
+    FROM Ventas V
+    WHERE V.Categoria = E.Categoria
+);
+GO
+
+SELECT
+    Producto,
+    FechaVenta,
+    DAY(FechaVenta) AS Dia
+FROM Ventas;
+GO
+
+SELECT
+    Producto,
+    FechaVenta,
+    MONTH(FechaVenta) AS Mes
+FROM Ventas;
+GO
+
+SELECT
+    Producto,
+    FechaVenta,
+    YEAR(FechaVenta) AS Anio
+FROM Ventas;
+GO
+
+SELECT
+    Producto,
+    FechaVenta,
+    DATEADD(DAY,15,FechaVenta) AS NuevaFecha
+FROM Ventas;
+GO
+
+SELECT
+    Producto,
+    DATEDIFF(DAY,FechaVenta,GETDATE()) AS DiasTranscurridos
+FROM Ventas;
+GO
+
+SELECT GETDATE() AS FechaActual;
+GO
+
+SELECT
+    CONCAT(Nombre,' ',Apellido) AS NombreCompleto
+FROM Empleados;
+GO
+
+SELECT
+    Nombre,
+    LEN(Nombre) AS Longitud
+FROM Empleados;
+GO
+
+SELECT
+    Producto,
+    SUBSTRING(Producto,1,5) AS InicioProducto
+FROM Ventas;
+GO
+
+SELECT
+    LOWER(Producto) AS ProductoMinuscula
+FROM Ventas;
+GO
+
+SELECT
+    UPPER(Producto) AS ProductoMayuscula
+FROM Ventas;
+GO
+
+SELECT
+    LTRIM('     Ingeniería de Sistemas') AS SinEspaciosIzquierda;
+GO
+
+SELECT
+    RTRIM('Ingeniería de Sistemas     ') AS SinEspaciosDerecha;
+GO
+
+SELECT
+    CAST(Sueldo AS INT) AS SueldoEntero
+FROM Empleados;
+GO
+
+SELECT
+    CONVERT(VARCHAR,FechaIngreso,103) AS FechaFormato
+FROM Empleados;
+GO
+
+SELECT
+    Nombre,
+    Apellido,
+    CONCAT(Nombre,' ',Apellido) AS NombreCompleto,
+    YEAR(FechaIngreso) AS AnioIngreso,
+    DATEDIFF(YEAR,FechaIngreso,GETDATE()) AS AniosTrabajando,
+    CAST(Sueldo AS INT) AS SueldoEntero
+FROM Empleados;
+GO

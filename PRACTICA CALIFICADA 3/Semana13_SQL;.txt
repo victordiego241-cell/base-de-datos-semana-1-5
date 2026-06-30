@@ -1,0 +1,154 @@
+USE Semana11_SQL;
+GO
+
+CREATE FUNCTION fn_TotalVenta(@Cantidad INT, @Precio DECIMAL(10,2))
+RETURNS DECIMAL(10,2)
+AS
+BEGIN
+    RETURN @Cantidad * @Precio;
+END;
+GO
+
+SELECT
+    Producto,
+    Cantidad,
+    Precio,
+    dbo.fn_TotalVenta(Cantidad, Precio) AS TotalVenta
+FROM Ventas;
+GO
+
+CREATE PROCEDURE sp_ListarVentas
+AS
+BEGIN
+    SELECT * FROM Ventas;
+END;
+GO
+
+EXEC sp_ListarVentas;
+GO
+
+CREATE PROCEDURE sp_VentasPorCategoria
+    @Categoria VARCHAR(50)
+AS
+BEGIN
+    SELECT *
+    FROM Ventas
+    WHERE Categoria = @Categoria;
+END;
+GO
+
+EXEC sp_VentasPorCategoria 'Tecnología';
+GO
+
+DECLARE @TotalVentas INT;
+DECLARE @PromedioPrecio DECIMAL(10,2);
+
+SELECT @TotalVentas = COUNT(*)
+FROM Ventas;
+
+SELECT @PromedioPrecio = AVG(Precio)
+FROM Ventas;
+
+PRINT 'Total de ventas: ' + CAST(@TotalVentas AS VARCHAR);
+PRINT 'Precio promedio: ' + CAST(@PromedioPrecio AS VARCHAR);
+GO
+
+DECLARE @CantidadProductos INT;
+
+SELECT @CantidadProductos = COUNT(*)
+FROM Ventas;
+
+IF @CantidadProductos > 8
+BEGIN
+    PRINT 'Hay muchos productos registrados.';
+END
+ELSE
+BEGIN
+    PRINT 'Hay pocos productos registrados.';
+END;
+GO
+
+DECLARE @Categoria VARCHAR(50);
+
+SET @Categoria = 'Tecnología';
+
+IF @Categoria = 'Tecnología'
+BEGIN
+    SELECT *
+    FROM Ventas
+    WHERE Categoria = @Categoria;
+END
+ELSE
+BEGIN
+    PRINT 'No existen registros.';
+END;
+GO
+
+DECLARE @Producto VARCHAR(50);
+
+DECLARE CursorProductos CURSOR FOR
+SELECT Producto
+FROM Ventas;
+
+OPEN CursorProductos;
+
+FETCH NEXT FROM CursorProductos INTO @Producto;
+
+WHILE @@FETCH_STATUS = 0
+BEGIN
+    PRINT 'Producto: ' + @Producto;
+
+    FETCH NEXT FROM CursorProductos INTO @Producto;
+END;
+
+CLOSE CursorProductos;
+
+DEALLOCATE CursorProductos;
+GO
+
+DECLARE @Nombre VARCHAR(50);
+DECLARE @Sueldo DECIMAL(10,2);
+
+DECLARE CursorEmpleados CURSOR FOR
+SELECT Nombre, Sueldo
+FROM Empleados;
+
+OPEN CursorEmpleados;
+
+FETCH NEXT FROM CursorEmpleados INTO @Nombre, @Sueldo;
+
+WHILE @@FETCH_STATUS = 0
+BEGIN
+    PRINT @Nombre + ' - Sueldo: ' + CAST(@Sueldo AS VARCHAR);
+
+    FETCH NEXT FROM CursorEmpleados INTO @Nombre, @Sueldo;
+END;
+
+CLOSE CursorEmpleados;
+
+DEALLOCATE CursorEmpleados;
+GO
+
+CREATE PROCEDURE sp_ResumenVentas
+AS
+BEGIN
+    DECLARE @Total DECIMAL(10,2);
+
+    SELECT @Total = SUM(Cantidad * Precio)
+    FROM Ventas;
+
+    IF @Total > 10000
+    BEGIN
+        PRINT 'Las ventas superan los 10000.';
+    END
+    ELSE
+    BEGIN
+        PRINT 'Las ventas no superan los 10000.';
+    END;
+
+    SELECT @Total AS TotalGeneral;
+END;
+GO
+
+EXEC sp_ResumenVentas;
+GO
