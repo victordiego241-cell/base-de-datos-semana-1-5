@@ -1,0 +1,144 @@
+CREATE DATABASE UniversidadDB;
+GO
+
+USE UniversidadDB;
+GO
+
+CREATE TABLE Estudiantes(
+    IdEstudiante INT IDENTITY(1,1) PRIMARY KEY,
+    Nombre VARCHAR(100),
+    Carrera VARCHAR(100),
+    Ciclo INT
+);
+
+CREATE TABLE Cursos(
+    IdCurso INT IDENTITY(1,1) PRIMARY KEY,
+    NombreCurso VARCHAR(100),
+    Creditos INT
+);
+
+INSERT INTO Estudiantes(Nombre,Carrera,Ciclo)
+VALUES
+('Juan Perez','Ingeniería',5),
+('Maria Lopez','Administración',4),
+('Carlos Torres','Contabilidad',3);
+
+INSERT INTO Cursos(NombreCurso,Creditos)
+VALUES
+('Base de Datos',4),
+('Programación',5),
+('Redes',3);
+
+USE master;
+GO
+
+ALTER DATABASE UniversidadDB
+SET RECOVERY FULL;
+GO
+
+USE UniversidadDB;
+GO
+
+BACKUP DATABASE UniversidadDB
+TO DISK='C:\Backups\UniversidadDB_Completo.bak'
+WITH FORMAT,
+INIT,
+NAME='Backup Completo UniversidadDB';
+GO
+
+INSERT INTO Estudiantes(Nombre,Carrera,Ciclo)
+VALUES
+('Ana Flores','Ingeniería',8);
+
+UPDATE Estudiantes
+SET Ciclo=6
+WHERE Nombre='Juan Perez';
+GO
+
+BACKUP DATABASE UniversidadDB
+TO DISK='C:\Backups\UniversidadDB_Diferencial.bak'
+WITH DIFFERENTIAL,
+NAME='Backup Diferencial UniversidadDB';
+GO
+
+DELETE FROM Cursos
+WHERE NombreCurso='Redes';
+
+INSERT INTO Cursos(NombreCurso,Creditos)
+VALUES
+('Inteligencia Artificial',5);
+GO
+
+BACKUP LOG UniversidadDB
+TO DISK='C:\Backups\UniversidadDB_Log.trn'
+WITH INIT,
+NAME='Backup Log UniversidadDB';
+GO
+
+RESTORE DATABASE UniversidadDB
+FROM DISK='C:\Backups\UniversidadDB_Completo.bak'
+WITH REPLACE,
+RECOVERY;
+GO
+
+RESTORE DATABASE UniversidadDB
+FROM DISK='C:\Backups\UniversidadDB_Completo.bak'
+WITH NORECOVERY,
+REPLACE;
+
+RESTORE DATABASE UniversidadDB
+FROM DISK='C:\Backups\UniversidadDB_Diferencial.bak'
+WITH RECOVERY;
+GO
+
+RESTORE DATABASE UniversidadDB
+FROM DISK='C:\Backups\UniversidadDB_Completo.bak'
+WITH NORECOVERY,
+REPLACE;
+
+RESTORE LOG UniversidadDB
+FROM DISK='C:\Backups\UniversidadDB_Log.trn'
+WITH STOPAT='2026-07-16 10:30:00',
+RECOVERY;
+GO
+
+USE master;
+GO
+
+CREATE LOGIN UsuarioBD
+WITH PASSWORD='Password@123';
+GO
+
+USE UniversidadDB;
+GO
+
+CREATE USER UsuarioBD
+FOR LOGIN UsuarioBD;
+GO
+
+EXEC sp_addrolemember
+'db_datareader',
+'UsuarioBD';
+
+EXEC sp_addrolemember
+'db_datawriter',
+'UsuarioBD';
+GO
+
+USE master;
+GO
+
+CREATE LOGIN Profesor
+WITH PASSWORD='Profesor@123';
+GO
+
+USE UniversidadDB;
+GO
+
+CREATE USER Profesor
+FOR LOGIN Profesor;
+GO
+
+ALTER ROLE db_datareader
+ADD MEMBER Profesor;
+GO
